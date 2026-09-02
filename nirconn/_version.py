@@ -5,4 +5,4 @@ Kept in its own module with only a literal assignment so that build backends
 importing the whole package and its runtime dependencies.
 """
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"

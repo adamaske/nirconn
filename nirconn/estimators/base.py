@@ -48,6 +48,21 @@ class ConnectivityEstimator(ABC):
 
     #: Registry key; set by ``@register_estimator`` if omitted.
     name: ClassVar[str] = ""
+    #: Human-readable display name (e.g. "Pearson correlation").
+    label: ClassVar[str] = ""
+    #: Coarse UI grouping: "correlation", "spectral" or "effective".
+    category: ClassVar[str] = ""
+    #: How a frequency band reaches this estimator: "prefilter" (the caller
+    #: band-filters the data before calling) or "param" (the band arrives as
+    #: ``band_low_hz`` / ``band_high_hz`` estimator parameters).
+    band_role: ClassVar[str] = "prefilter"
+    #: Declared ``__init__`` keyword-parameter schema: a list of dicts with
+    #: ``key``/``label``/``type``/``default`` (plus optional ``min``/``max``/
+    #: ``choices``/``unit``). Every ``key`` must be accepted by ``__init__``.
+    #: :func:`nirconn.describe` serves this to UIs, and the base ``__init__``
+    #: fills ``self.params`` with the schema defaults so results always echo
+    #: the parameters as run. Each registered estimator must declare its own.
+    param_schema: ClassVar[list[dict]] = []
     #: Functional (symmetric) or effective (directed).
     kind: ClassVar[ConnectivityKind] = ConnectivityKind.FUNCTIONAL
     #: Whether the produced matrix is asymmetric.
@@ -62,7 +77,13 @@ class ConnectivityEstimator(ABC):
     surrogate_tail: ClassVar[str] = "greater"
 
     def __init__(self, **params):
-        self.params = params
+        # Params-as-run: every declared schema key is present with its
+        # effective value (subclasses pass their bound keywords through
+        # ``super().__init__``; anything they left out falls back to the
+        # schema default), so provenance echoes the full configuration.
+        self.params = dict(params)
+        for spec in type(self).param_schema:
+            self.params.setdefault(spec["key"], spec.get("default"))
         # Acquisition context, populated by estimate() for each run. Frequency-
         # domain estimators read self._sfreq inside _estimate.
         self._sfreq: float | None = None

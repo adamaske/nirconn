@@ -14,7 +14,10 @@ There are four kinds of output:
 | **Text report** / **poster** | `.txt` / `.png` | ❌ (human-facing) | `cn.report.summarize_*`, `cn.build_poster()` |
 
 All tables are `pandas.DataFrame`s; write them with `df.to_csv(path, index=False)`
-(the convention used throughout). Everything numeric is IEEE float64 unless noted.
+(the convention used throughout). Edge tables intended for external parsers
+should be written with `cn.tables.write_edges_csv`, which prepends the `# key:
+value` metadata header (section 2). Everything numeric is IEEE float64 unless
+noted.
 
 ---
 
@@ -53,6 +56,34 @@ truncates.
 
 The column set depends on whether the source is a **group statistic** or a
 **single matrix**.
+
+### Metadata header (`cn.tables.write_edges_csv`)
+
+`cn.tables.write_edges_csv(path, matrix_or_group_result, ...)` writes an edge
+table preceded by a **metadata header**: consecutive leading comment lines of
+the form `# key: value` (UTF-8, one per line, before the column row). Parsers
+that don't care can skip them (`pandas.read_csv(path, comment="#")`); parsers
+that do get the run's provenance without a sidecar file.
+
+Keys always present:
+
+| Key | Value |
+|-----|-------|
+| `nirconn_version` | The nirconn `__version__` that produced the file. |
+| `method` | Estimator id (e.g. `pearson`). |
+| `chromophore` | Chromophore string (section 1). |
+| `directed` | `true` / `false`. |
+| `params` | The **params-as-run** JSON object: every declared estimator parameter with the value it actually ran with. |
+
+Conditional keys:
+
+| Key | Present when |
+|-----|--------------|
+| `band_low_hz`, `band_high_hz` | A frequency band applied (band-aware estimators, or a band recorded in the params). Plain floats in Hz. |
+| `test` | Group-level inference ran (e.g. `one_sample_t`). |
+| `correction`, `alpha` | The table's `q`/`significant` columns were computed (matrix tables with p-values, and every group table). |
+
+`cn.tables.edge_table_metadata(result)` returns the same header as a dict.
 
 ### 2a. Group-level edge table (`GroupStatResult.table()`)
 

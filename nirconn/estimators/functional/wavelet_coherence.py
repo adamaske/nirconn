@@ -56,9 +56,10 @@ class WaveletCoherence(ConnectivityEstimator):
 
     Parameters
     ----------
-    fmin, fmax:
+    band_low_hz, band_high_hz:
         Frequency band (Hz) to average coherence over. Defaults to the
-        resting-state fNIRS band ``0.01-0.1 Hz``.
+        resting-state fNIRS band ``0.01-0.1 Hz``. ``fmin``/``fmax`` are
+        accepted as legacy aliases.
     dj:
         Scale resolution (smaller = more scales, finer frequency sampling,
         slower). Default ``0.25``.
@@ -76,28 +77,69 @@ class WaveletCoherence(ConnectivityEstimator):
     """
 
     name = "wavelet_coherence"
+    label = "Wavelet coherence"
+    category = "spectral"
+    band_role = "param"
     kind = ConnectivityKind.FUNCTIONAL
     directed = False
     domain = Domain.TIME_FREQUENCY
     requires_sfreq = True
+    param_schema = [
+        {
+            "key": "band_low_hz",
+            "label": "Band low",
+            "type": "float",
+            "default": 0.01,
+            "min": 0.0,
+            "unit": "Hz",
+        },
+        {
+            "key": "band_high_hz",
+            "label": "Band high",
+            "type": "float",
+            "default": 0.1,
+            "min": 0.0,
+            "unit": "Hz",
+        },
+        {
+            "key": "dj",
+            "label": "Scale resolution",
+            "type": "float",
+            "default": 0.25,
+            "min": 0.01,
+            "max": 1.0,
+        },
+        {
+            "key": "exclude_coi",
+            "label": "Exclude cone of influence",
+            "type": "bool",
+            "default": True,
+        },
+    ]
 
     def __init__(
         self,
         *,
-        fmin: float = 0.01,
-        fmax: float = 0.1,
+        band_low_hz: float = 0.01,
+        band_high_hz: float = 0.1,
+        fmin: float | None = None,
+        fmax: float | None = None,
         dj: float = 0.25,
         exclude_coi: bool = True,
         surrogates: int | None = None,
         surrogate_seed: int | None = None,
         **params,
     ):
+        # fmin/fmax are legacy aliases for band_low_hz/band_high_hz; an
+        # explicitly passed alias wins so existing call sites keep working.
+        low = float(band_low_hz if fmin is None else fmin)
+        high = float(band_high_hz if fmax is None else fmax)
         super().__init__(
-            fmin=fmin, fmax=fmax, dj=dj, exclude_coi=exclude_coi,
+            band_low_hz=low, band_high_hz=high, dj=dj, exclude_coi=exclude_coi,
             surrogates=surrogates, surrogate_seed=surrogate_seed, **params,
         )
-        self.fmin = float(fmin)
-        self.fmax = float(fmax)
+        self.fmin = low
+        self.fmax = high
         self.dj = float(dj)
         self.exclude_coi = bool(exclude_coi)
         self.surrogates = surrogates

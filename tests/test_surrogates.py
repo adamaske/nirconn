@@ -117,7 +117,9 @@ def test_surrogate_pvalues_validates_args():
 
 def test_plv_no_pvalues_without_surrogates():
     data = np.random.default_rng(0).standard_normal((3, 2000))
-    m = cn.connectivity(data, method="plv").matrix
+    m = cn.connectivity(
+        data, method="plv", band_low_hz=None, band_high_hz=None
+    ).matrix
     assert m.pvalues is None
 
 

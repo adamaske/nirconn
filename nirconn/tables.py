@@ -29,7 +29,105 @@ __all__ = [
     "global_graph_table",
     "group_summary_table",
     "nbs_components_table",
+    "edge_table_metadata",
+    "write_edges_csv",
 ]
+
+
+# --------------------------------------------------------------------------- #
+# CSV metadata header
+# --------------------------------------------------------------------------- #
+
+def edge_table_metadata(
+    result,
+    *,
+    alpha: float | None = None,
+    correction: str | None = None,
+) -> dict[str, str]:
+    """The ``# key: value`` metadata header for an edge-table CSV.
+
+    Keys (all values rendered as strings): ``nirconn_version``, ``method``,
+    ``chromophore``, ``directed`` and ``params`` (the params-as-run JSON)
+    always; ``band_low_hz``/``band_high_hz`` when the estimator ran with a
+    frequency band; ``test``/``correction``/``alpha`` when inference ran.
+    Downstream importers (e.g. NIRWizard) parse exactly this format.
+    """
+    import json
+
+    from ._version import __version__
+    from .core.result import ConnectivityMatrix
+    from .stats._results import GroupStatResult
+
+    meta: dict[str, str] = {"nirconn_version": __version__}
+
+    if isinstance(result, GroupStatResult):
+        params = dict(result.params)
+        meta["method"] = str(result.method)
+        meta["chromophore"] = str(result.chromophore)
+        meta["directed"] = "true" if result.directed else "false"
+        test = result.test
+        corr = correction if correction is not None else params.get("correction")
+        a = alpha if alpha is not None else params.get("alpha", 0.05)
+    elif isinstance(result, ConnectivityMatrix):
+        params = dict(result.params)
+        meta["method"] = str(result.method)
+        meta["chromophore"] = str(result.chromophore)
+        meta["directed"] = "true" if result.directed else "false"
+        test = None
+        if result.pvalues is not None:
+            # The table computes q/significant, so inference ran on it.
+            corr = correction if correction is not None else "fdr_bh"
+            a = alpha if alpha is not None else 0.05
+        else:
+            corr = None
+            a = None
+    else:
+        raise TypeError(
+            f"Expected GroupStatResult or ConnectivityMatrix, got {type(result)!r}."
+        )
+
+    meta["params"] = json.dumps(params, sort_keys=True, default=str)
+
+    low = params.get("band_low_hz")
+    high = params.get("band_high_hz")
+    if low is not None and high is not None:
+        meta["band_low_hz"] = repr(float(low))
+        meta["band_high_hz"] = repr(float(high))
+
+    if test is not None:
+        meta["test"] = str(test)
+    if corr is not None:
+        meta["correction"] = str(corr)
+    if a is not None:
+        meta["alpha"] = repr(float(a))
+    return meta
+
+
+def write_edges_csv(
+    path,
+    result,
+    *,
+    alpha: float | None = None,
+    correction: str | None = None,
+    **table_kwargs,
+):
+    """Write an edge-table CSV with the nirconn ``# key: value`` metadata header.
+
+    ``result`` is a :class:`~nirconn.core.result.ConnectivityMatrix` or a
+    :class:`~nirconn.stats._results.GroupStatResult`; the body is exactly
+    :func:`significant_edges_table` (``alpha``/``correction`` and any extra
+    keyword arguments are forwarded), preceded by leading comment lines of the
+    form ``# key: value`` (see :func:`edge_table_metadata`). Returns ``path``.
+    """
+    df = significant_edges_table(
+        result, alpha=alpha, correction=correction, **table_kwargs
+    )
+    meta = edge_table_metadata(result, alpha=alpha, correction=correction)
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        for key, value in meta.items():
+            f.write(f"# {key}: {value}\n")
+        df.to_csv(f, index=False)
+    return path
 
 
 def _edge_iter(n: int, directed: bool):

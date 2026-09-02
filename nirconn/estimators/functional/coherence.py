@@ -37,9 +37,10 @@ class Coherence(ConnectivityEstimator):
 
     Parameters
     ----------
-    fmin, fmax:
+    band_low_hz, band_high_hz:
         Frequency band (Hz) to average coherence over. Defaults to the
-        canonical resting-state fNIRS band ``0.01-0.1 Hz``.
+        canonical resting-state fNIRS band ``0.01-0.1 Hz``. ``fmin``/``fmax``
+        are accepted as legacy aliases.
     nperseg:
         Welch segment length in samples. Defaults to a value that yields several
         overlapping segments (coherence needs averaging over >= 2 segments to be
@@ -58,16 +59,39 @@ class Coherence(ConnectivityEstimator):
     """
 
     name = "coherence"
+    label = "Coherence"
+    category = "spectral"
+    band_role = "param"
     kind = ConnectivityKind.FUNCTIONAL
     directed = False
     domain = Domain.FREQUENCY
     requires_sfreq = True
+    param_schema = [
+        {
+            "key": "band_low_hz",
+            "label": "Band low",
+            "type": "float",
+            "default": 0.01,
+            "min": 0.0,
+            "unit": "Hz",
+        },
+        {
+            "key": "band_high_hz",
+            "label": "Band high",
+            "type": "float",
+            "default": 0.1,
+            "min": 0.0,
+            "unit": "Hz",
+        },
+    ]
 
     def __init__(
         self,
         *,
-        fmin: float = 0.01,
-        fmax: float = 0.1,
+        band_low_hz: float = 0.01,
+        band_high_hz: float = 0.1,
+        fmin: float | None = None,
+        fmax: float | None = None,
         nperseg: int | None = None,
         noverlap: int | None = None,
         window: str = "hann",
@@ -75,12 +99,17 @@ class Coherence(ConnectivityEstimator):
         surrogate_seed: int | None = None,
         **params,
     ):
+        # fmin/fmax are legacy aliases for band_low_hz/band_high_hz; an
+        # explicitly passed alias wins so existing call sites keep working.
+        low = float(band_low_hz if fmin is None else fmin)
+        high = float(band_high_hz if fmax is None else fmax)
         super().__init__(
-            fmin=fmin, fmax=fmax, nperseg=nperseg, noverlap=noverlap, window=window,
+            band_low_hz=low, band_high_hz=high,
+            nperseg=nperseg, noverlap=noverlap, window=window,
             surrogates=surrogates, surrogate_seed=surrogate_seed, **params,
         )
-        self.fmin = float(fmin)
-        self.fmax = float(fmax)
+        self.fmin = low
+        self.fmax = high
         self.nperseg = nperseg
         self.noverlap = noverlap
         self.window = window
