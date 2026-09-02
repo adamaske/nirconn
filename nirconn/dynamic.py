@@ -161,7 +161,7 @@ class DynamicConnectivity:
         method: str,
         kind: ConnectivityKind = ConnectivityKind.FUNCTIONAL,
         directed: bool = False,
-        category: str = "",
+        category: str,
         window: float,
         step: float,
         params: Mapping | None = None,
@@ -265,7 +265,13 @@ class DynamicConnectivity:
         )
 
     def mean(self) -> ConnectivityResult:
-        """Across-window average (Fisher-*z* for correlations)."""
+        """Across-window average (Fisher-*z* for correlations).
+
+        With overlapping windows (``step < window``) interior samples are
+        counted more than once, so this is the average *windowed*
+        connectivity -- not the same estimand as connectivity over the whole
+        recording.
+        """
         return self._reduce(
             lambda stack: _average_stack(
                 stack, category=self._category, directed=self.directed
@@ -359,6 +365,12 @@ def dynamic_connectivity(
     estimator, results = _per_epoch_results(epochs, method, **params)
     first = results[0]
     centers = epochs.center_times
+    # Report the spacing actually used: step is rounded to whole samples,
+    # so at non-integer step*sfreq it differs from the requested value.
+    if epochs.n_epochs > 1:
+        effective_step = float(epochs.start_times[1] - epochs.start_times[0])
+    else:
+        effective_step = epochs.duration
 
     arrays: dict[str, xr.DataArray] = {}
     for chrom in first.chromophores:
@@ -382,7 +394,7 @@ def dynamic_connectivity(
         directed=first.directed,
         category=type(estimator).category,
         window=epochs.duration,
-        step=step if step is not None else epochs.duration,
+        step=effective_step,
         params=estimator.params,
         provenance={
             **first.provenance,

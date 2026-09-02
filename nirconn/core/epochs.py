@@ -50,11 +50,13 @@ class Epochs:
     __slots__ = ("_ts", "_starts", "_n_samples")
 
     def __init__(self, ts: NirsTimeSeries, starts: Sequence[int], n_samples: int):
+        ts = NirsTimeSeries.coerce(ts)
+        _require_sfreq(ts, "Epochs")
         if n_samples < 2:
             raise DataError(
                 f"Epochs need at least 2 samples each, got {n_samples}."
             )
-        if not starts:
+        if len(starts) == 0:
             raise DataError("Epochs needs at least one window.")
         bad = [s for s in starts if s < 0 or s + n_samples > ts.n_times]
         if bad:

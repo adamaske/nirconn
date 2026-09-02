@@ -116,6 +116,18 @@ class TestFromEvents:
             cn.Epochs.from_events(ts, onsets=[5.0], tmax=10.0)
 
 
+def test_raw_constructor_requires_sfreq(correlated_data):
+    data, labels = correlated_data
+    no_sfreq = cn.NirsTimeSeries(data, channels=labels)
+    with pytest.raises(DataError):
+        cn.Epochs(no_sfreq, [0], 100)
+
+
+def test_raw_constructor_accepts_ndarray_starts(ts):
+    ep = cn.Epochs(ts, np.array([0, 100]), 100)
+    assert ep.n_epochs == 2
+
+
 def test_repr_smoke(ts):
     ep = cn.Epochs.fixed_length(ts, duration=10.0)
     assert "Epochs" in repr(ep)

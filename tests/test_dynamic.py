@@ -137,6 +137,18 @@ class TestDynamicConnectivity:
         with pytest.raises(DataError):
             _ = dyn.data  # ambiguous with two chromophores
 
+    def test_effective_step_reported(self, ts):
+        # 0.33 s at 10 Hz rounds to 3 samples = 0.3 s effective spacing.
+        dyn = cn.dynamic_connectivity(ts, method="pearson", window=10.0, step=0.33)
+        assert dyn.step == pytest.approx(0.3)
+        np.testing.assert_allclose(np.diff(dyn.times), 0.3)
+
+    def test_to_dataset(self, cube_ts):
+        dyn = cn.dynamic_connectivity(cube_ts, method="pearson", window=20.0)
+        ds = dyn.to_dataset()
+        assert set(ds.data_vars) == {"HbO", "HbR"}
+        assert ds["HbO"].dims == ("time", "source", "target")
+
     def test_repr_smoke(self, ts):
         dyn = cn.dynamic_connectivity(ts, method="pearson", window=10.0)
         assert "DynamicConnectivity" in repr(dyn)
