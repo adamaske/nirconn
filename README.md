@@ -29,6 +29,22 @@ pip install -e .[cedalion]  # + cedalion preprocessing backend
 pip install -e .[effective] # + statsmodels (for upcoming effective methods)
 ```
 
+For external applications (e.g. NIRWizard), install from a pinned git tag:
+
+```bash
+pip install "nirconn[io] @ git+https://github.com/adamaske/nirconn@v0.2.0"
+```
+
+## Worker protocol (embedding nirconn)
+
+`python -m nirconn.worker` starts a persistent stdin/stdout JSON-lines worker
+so a host application can drive nirconn without linking Python. One JSON
+object per line in, exactly one reply line out; commands are `ping` (versions
+plus the estimator catalog), `warm` (pre-import), `connectivity`
+(SNIRF path + method + bandpass + opaque estimator params → inline
+`result_report()` JSON and a per-chromophore matrix block), and `exit`. See
+the `nirconn/worker.py` module docstring for the full schemas.
+
 ## Quick start
 
 ```python
