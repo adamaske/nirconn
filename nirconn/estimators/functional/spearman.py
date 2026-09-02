@@ -32,9 +32,20 @@ class SpearmanCorrelation(ConnectivityEstimator):
     """
 
     name = "spearman"
+    label = "Spearman rank correlation"
+    category = "correlation"
+    band_role = "prefilter"
     kind = ConnectivityKind.FUNCTIONAL
     directed = False
     domain = Domain.TIME
+    param_schema = [
+        {
+            "key": "compute_pvalues",
+            "label": "Compute p-values",
+            "type": "bool",
+            "default": True,
+        },
+    ]
 
     def __init__(self, *, compute_pvalues: bool = True, **params):
         super().__init__(compute_pvalues=compute_pvalues, **params)

@@ -43,9 +43,28 @@ class PartialCorrelation(ConnectivityEstimator):
     """
 
     name = "partial"
+    label = "Partial correlation"
+    category = "correlation"
+    band_role = "prefilter"
     kind = ConnectivityKind.FUNCTIONAL
     directed = False
     domain = Domain.TIME
+    param_schema = [
+        {
+            "key": "compute_pvalues",
+            "label": "Compute p-values",
+            "type": "bool",
+            "default": True,
+        },
+        {
+            "key": "shrinkage",
+            "label": "Shrinkage",
+            "type": "float",
+            "default": 0.0,
+            "min": 0.0,
+            "max": 1.0,
+        },
+    ]
 
     def __init__(
         self, *, compute_pvalues: bool = True, shrinkage: float = 0.0, **params

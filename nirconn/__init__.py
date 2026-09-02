@@ -44,7 +44,9 @@ from .core.registry import (
     get_estimator,
     list_estimators,
     register_estimator,
+    registered_estimators,
 )
+from .describe import describe
 from .core.group import GroupConnectivity, Study
 from .core.result import ConnectivityMatrix, ConnectivityResult
 from .core.timeseries import NirsTimeSeries
@@ -73,6 +75,7 @@ __all__ = [
     "__version__",
     # API
     "connectivity",
+    "describe",
     # data model
     "NirsTimeSeries",
     "ConnectivityMatrix",
@@ -91,6 +94,7 @@ __all__ = [
     "get_estimator",
     "create_estimator",
     "list_estimators",
+    "registered_estimators",
     # estimators
     "ConnectivityEstimator",
     "EstimateOutput",

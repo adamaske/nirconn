@@ -14,6 +14,60 @@ if TYPE_CHECKING:  # pragma: no cover
     from ..core.result import ConnectivityMatrix
 
 
+# Declared parameter schema of :func:`graph_metrics` (same row format as an
+# estimator's ``param_schema``); every key is accepted by the function. Served
+# to UIs by :func:`nirconn.describe`.
+GRAPH_METRIC_PARAMS: list[dict] = [
+    {
+        "key": "threshold",
+        "label": "Edge threshold",
+        "type": "float",
+        "default": None,
+        "min": 0.0,
+        "unit": "|weight|",
+    },
+    {
+        "key": "absolute",
+        "label": "Threshold on |weight|",
+        "type": "bool",
+        "default": True,
+    },
+    {
+        "key": "use_abs_weights",
+        "label": "Use absolute weights",
+        "type": "bool",
+        "default": True,
+    },
+]
+
+# What :func:`graph_metrics` actually computes (global keys of its return dict,
+# plus the per-node metrics nested under ``"nodal"``). Served by
+# :func:`nirconn.describe`; kept next to the implementation so the two cannot
+# drift silently (a test holds them together).
+GRAPH_METRICS: list[dict] = [
+    {"id": "density", "label": "Density", "scope": "global",
+     "description": "Fraction of possible edges present after thresholding."},
+    {"id": "global_efficiency", "label": "Global efficiency", "scope": "global",
+     "description": "Mean inverse shortest-path length (network integration)."},
+    {"id": "average_clustering", "label": "Average clustering", "scope": "global",
+     "description": "Mean weighted clustering coefficient across nodes."},
+    {"id": "transitivity", "label": "Transitivity", "scope": "global",
+     "description": "Global ratio of closed triangles to connected triples."},
+    {"id": "modularity", "label": "Modularity", "scope": "global",
+     "description": "Modularity of the greedy community partition."},
+    {"id": "n_communities", "label": "Community count", "scope": "global",
+     "description": "Number of communities in the greedy partition."},
+    {"id": "degree", "label": "Degree / strength", "scope": "nodal",
+     "description": "Weighted degree: sum of a node's edge weights."},
+    {"id": "degree_centrality", "label": "Degree centrality", "scope": "nodal",
+     "description": "Degree normalised by the maximum possible degree."},
+    {"id": "betweenness_centrality", "label": "Betweenness centrality", "scope": "nodal",
+     "description": "Fraction of shortest paths passing through the node."},
+    {"id": "clustering", "label": "Clustering coefficient", "scope": "nodal",
+     "description": "Weighted local clustering around the node."},
+]
+
+
 def _require_networkx():
     try:
         import networkx as nx  # noqa: F401

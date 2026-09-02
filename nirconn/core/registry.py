@@ -97,5 +97,15 @@ def list_estimators() -> list[dict]:
     return catalog
 
 
+def registered_estimators() -> dict[str, Type["ConnectivityEstimator"]]:
+    """A snapshot of the registry: ``{name: estimator class}``.
+
+    The canonical source for anything that enumerates methods --
+    :func:`nirconn.describe` builds its catalog from this, never from a
+    hand-maintained table.
+    """
+    return dict(_REGISTRY)
+
+
 def is_registered(name: str) -> bool:
     return name in _REGISTRY

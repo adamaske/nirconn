@@ -48,9 +48,28 @@ class GrangerCausality(ConnectivityEstimator):
     """
 
     name = "granger"
+    label = "Granger causality"
+    category = "effective"
+    band_role = "prefilter"
     kind = ConnectivityKind.EFFECTIVE
     directed = True
     domain = Domain.TIME
+    param_schema = [
+        {
+            "key": "order",
+            "label": "Model order (lags)",
+            "type": "int",
+            "default": 1,
+            "min": 1,
+            "unit": "samples",
+        },
+        {
+            "key": "compute_pvalues",
+            "label": "Compute p-values",
+            "type": "bool",
+            "default": True,
+        },
+    ]
 
     def __init__(self, *, order: int = 1, compute_pvalues: bool = True, **params):
         super().__init__(order=order, compute_pvalues=compute_pvalues, **params)

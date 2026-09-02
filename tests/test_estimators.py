@@ -239,14 +239,23 @@ def test_plv_band_requires_sfreq():
 
 
 def test_plv_works_without_band_on_prefiltered():
-    # No fmin/fmax -> no sfreq needed; assumes pre-filtered input.
+    # Band disabled (both edges None) -> no sfreq needed; pre-filtered input.
     fs = 5.0
     n = 4000
     t = np.arange(n) / fs
     shared = np.sin(2 * np.pi * 0.05 * t)
     data = np.vstack([shared, np.roll(shared, 3)])
-    m = cn.connectivity(data, method="plv").matrix
+    m = cn.connectivity(
+        data, method="plv", band_low_hz=None, band_high_hz=None
+    ).matrix
     assert m.values[0, 1] > 0.9
+
+
+def test_plv_default_band_requires_sfreq():
+    # The default band (0.01-0.1 Hz) band-passes, which needs sfreq.
+    data = np.random.default_rng(0).standard_normal((2, 500))
+    with pytest.raises(DataError):
+        cn.connectivity(data, method="plv")  # no sfreq
 
 
 def test_plv_mode_validation():
