@@ -47,6 +47,7 @@ from .core.registry import (
     registered_estimators,
 )
 from .describe import describe
+from .core.epochs import Epochs
 from .core.group import GroupConnectivity, Study
 from .core.result import ConnectivityMatrix, ConnectivityResult
 from .core.timeseries import NirsTimeSeries
@@ -64,6 +65,7 @@ from .estimators.functional.wavelet_coherence import WaveletCoherence
 
 # Top-level convenience API
 from .api import connectivity
+from .dynamic import DynamicConnectivity, dynamic_connectivity, epoch_connectivity
 
 # Subpackages exposed as namespaces for advanced use
 from . import graph, io, report, stats, tables, viz
@@ -75,9 +77,13 @@ __all__ = [
     "__version__",
     # API
     "connectivity",
+    "epoch_connectivity",
+    "dynamic_connectivity",
     "describe",
     # data model
     "NirsTimeSeries",
+    "Epochs",
+    "DynamicConnectivity",
     "ConnectivityMatrix",
     "ConnectivityResult",
     "Study",

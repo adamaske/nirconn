@@ -42,6 +42,7 @@ harmless.
 ```
 nirconn/
   api.py                  connectivity() — the one-liner entry point
+  dynamic.py              epoch_connectivity() + dynamic_connectivity() / DynamicConnectivity
   describe.py             describe() — machine-readable capability catalog (see below)
   _version.py             __version__ — the single source of truth for the version
   core/
@@ -49,6 +50,7 @@ nirconn/
     exceptions.py         CedanirsError hierarchy (DataError, DependencyError, ...)
     timeseries.py         NirsTimeSeries — (chromophore, channel, time) xarray cube
     result.py             ConnectivityMatrix / ConnectivityResult
+    epochs.py             Epochs — event-locked / fixed-length segments of one recording
     group.py              Study + GroupConnectivity — group data model
     registry.py           @register_estimator / get / create / list / registered_estimators
   estimators/
@@ -125,6 +127,27 @@ stat = g.one_sample(alpha=0.05, correction="fdr_bh")
 stat.table()            # pandas DataFrame — significant edges
 cn.build_poster(stat, group_mean=g.mean())
 ```
+
+### Epochs & dynamic connectivity
+
+```python
+ep = cn.Epochs.from_events(ts, onsets=[10, 70, 130], tmin=0.0, tmax=20.0)
+ep = cn.Epochs.fixed_length(ts, duration=30.0, step=15.0)   # step defaults to duration
+
+res = cn.epoch_connectivity(ep, method="pearson")           # across-epoch average
+per = cn.epoch_connectivity(ep, method="pearson", average=False)  # list of results
+
+dyn = cn.dynamic_connectivity(ts, method="pearson", window=30.0, step=5.0)
+dyn.data          # (time, source, target) DataArray; dyn["HbO"] when 3-D
+dyn.mean(); dyn.variability(); dyn.edge_series("S1_D1", "S2_D2")
+```
+
+- Averaging obeys the cardinal rule automatically: Fisher-z for
+  `category == "correlation"`, arithmetic nanmean otherwise; directed
+  diagonals reset to 0.
+- Averaged matrices carry `pvalues=None` (a mean of p-values is not a
+  p-value); use `average=False` to keep per-epoch inference.
+- Both epoching constructors are in seconds and require `sfreq`.
 
 ### Directed matrices (Granger)
 
