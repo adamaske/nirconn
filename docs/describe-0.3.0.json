@@ -1,0 +1,331 @@
+{
+  "version": "0.3.0",
+  "estimators": [
+    {
+      "id": "coherence",
+      "label": "Coherence",
+      "kind": "functional",
+      "category": "spectral",
+      "description": "Band-averaged magnitude-squared coherence between channel time series.",
+      "directed": false,
+      "bandRole": "param",
+      "params": [
+        {
+          "key": "band_low_hz",
+          "label": "Band low",
+          "type": "float",
+          "default": 0.01,
+          "min": 0.0,
+          "max": null,
+          "choices": null,
+          "unit": "Hz"
+        },
+        {
+          "key": "band_high_hz",
+          "label": "Band high",
+          "type": "float",
+          "default": 0.1,
+          "min": 0.0,
+          "max": null,
+          "choices": null,
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "id": "granger",
+      "label": "Granger causality",
+      "kind": "effective",
+      "category": "effective",
+      "description": "Pairwise bivariate Granger causality (directed).",
+      "directed": true,
+      "bandRole": "prefilter",
+      "params": [
+        {
+          "key": "order",
+          "label": "Model order (lags)",
+          "type": "int",
+          "default": 1,
+          "min": 1,
+          "max": null,
+          "choices": null,
+          "unit": "samples"
+        },
+        {
+          "key": "compute_pvalues",
+          "label": "Compute p-values",
+          "type": "bool",
+          "default": true,
+          "min": null,
+          "max": null,
+          "choices": null,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": "partial",
+      "label": "Partial correlation",
+      "kind": "functional",
+      "category": "correlation",
+      "description": "Partial correlation, controlling for all other channels.",
+      "directed": false,
+      "bandRole": "prefilter",
+      "params": [
+        {
+          "key": "compute_pvalues",
+          "label": "Compute p-values",
+          "type": "bool",
+          "default": true,
+          "min": null,
+          "max": null,
+          "choices": null,
+          "unit": null
+        },
+        {
+          "key": "shrinkage",
+          "label": "Shrinkage",
+          "type": "float",
+          "default": 0.0,
+          "min": 0.0,
+          "max": 1.0,
+          "choices": null,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": "pearson",
+      "label": "Pearson correlation",
+      "kind": "functional",
+      "category": "correlation",
+      "description": "Pearson correlation between channel time series.",
+      "directed": false,
+      "bandRole": "prefilter",
+      "params": [
+        {
+          "key": "compute_pvalues",
+          "label": "Compute p-values",
+          "type": "bool",
+          "default": true,
+          "min": null,
+          "max": null,
+          "choices": null,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": "plv",
+      "label": "Phase-locking value",
+      "kind": "functional",
+      "category": "spectral",
+      "description": "Phase-locking value / phase-lag index between channel time series.",
+      "directed": false,
+      "bandRole": "param",
+      "params": [
+        {
+          "key": "mode",
+          "label": "Measure",
+          "type": "enum",
+          "default": "plv",
+          "min": null,
+          "max": null,
+          "choices": [
+            "plv",
+            "pli"
+          ],
+          "unit": null
+        },
+        {
+          "key": "band_low_hz",
+          "label": "Band low",
+          "type": "float",
+          "default": 0.01,
+          "min": 0.0,
+          "max": null,
+          "choices": null,
+          "unit": "Hz"
+        },
+        {
+          "key": "band_high_hz",
+          "label": "Band high",
+          "type": "float",
+          "default": 0.1,
+          "min": 0.0,
+          "max": null,
+          "choices": null,
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "id": "spearman",
+      "label": "Spearman rank correlation",
+      "kind": "functional",
+      "category": "correlation",
+      "description": "Spearman rank correlation between channel time series.",
+      "directed": false,
+      "bandRole": "prefilter",
+      "params": [
+        {
+          "key": "compute_pvalues",
+          "label": "Compute p-values",
+          "type": "bool",
+          "default": true,
+          "min": null,
+          "max": null,
+          "choices": null,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": "wavelet_coherence",
+      "label": "Wavelet coherence",
+      "kind": "functional",
+      "category": "spectral",
+      "description": "Band- and time-averaged Morlet wavelet coherence between channels.",
+      "directed": false,
+      "bandRole": "param",
+      "params": [
+        {
+          "key": "band_low_hz",
+          "label": "Band low",
+          "type": "float",
+          "default": 0.01,
+          "min": 0.0,
+          "max": null,
+          "choices": null,
+          "unit": "Hz"
+        },
+        {
+          "key": "band_high_hz",
+          "label": "Band high",
+          "type": "float",
+          "default": 0.1,
+          "min": 0.0,
+          "max": null,
+          "choices": null,
+          "unit": "Hz"
+        },
+        {
+          "key": "dj",
+          "label": "Scale resolution",
+          "type": "float",
+          "default": 0.25,
+          "min": 0.01,
+          "max": 1.0,
+          "choices": null,
+          "unit": null
+        },
+        {
+          "key": "exclude_coi",
+          "label": "Exclude cone of influence",
+          "type": "bool",
+          "default": true,
+          "min": null,
+          "max": null,
+          "choices": null,
+          "unit": null
+        }
+      ]
+    }
+  ],
+  "graphMetrics": {
+    "params": [
+      {
+        "key": "threshold",
+        "label": "Edge threshold",
+        "type": "float",
+        "default": null,
+        "min": 0.0,
+        "max": null,
+        "choices": null,
+        "unit": "|weight|"
+      },
+      {
+        "key": "absolute",
+        "label": "Threshold on |weight|",
+        "type": "bool",
+        "default": true,
+        "min": null,
+        "max": null,
+        "choices": null,
+        "unit": null
+      },
+      {
+        "key": "use_abs_weights",
+        "label": "Use absolute weights",
+        "type": "bool",
+        "default": true,
+        "min": null,
+        "max": null,
+        "choices": null,
+        "unit": null
+      }
+    ],
+    "metrics": [
+      {
+        "id": "density",
+        "label": "Density",
+        "scope": "global",
+        "description": "Fraction of possible edges present after thresholding."
+      },
+      {
+        "id": "global_efficiency",
+        "label": "Global efficiency",
+        "scope": "global",
+        "description": "Mean inverse shortest-path length (network integration)."
+      },
+      {
+        "id": "average_clustering",
+        "label": "Average clustering",
+        "scope": "global",
+        "description": "Mean weighted clustering coefficient across nodes."
+      },
+      {
+        "id": "transitivity",
+        "label": "Transitivity",
+        "scope": "global",
+        "description": "Global ratio of closed triangles to connected triples."
+      },
+      {
+        "id": "modularity",
+        "label": "Modularity",
+        "scope": "global",
+        "description": "Modularity of the greedy community partition."
+      },
+      {
+        "id": "n_communities",
+        "label": "Community count",
+        "scope": "global",
+        "description": "Number of communities in the greedy partition."
+      },
+      {
+        "id": "degree",
+        "label": "Degree / strength",
+        "scope": "nodal",
+        "description": "Weighted degree: sum of a node's edge weights."
+      },
+      {
+        "id": "degree_centrality",
+        "label": "Degree centrality",
+        "scope": "nodal",
+        "description": "Degree normalised by the maximum possible degree."
+      },
+      {
+        "id": "betweenness_centrality",
+        "label": "Betweenness centrality",
+        "scope": "nodal",
+        "description": "Fraction of shortest paths passing through the node."
+      },
+      {
+        "id": "clustering",
+        "label": "Clustering coefficient",
+        "scope": "nodal",
+        "description": "Weighted local clustering around the node."
+      }
+    ]
+  }
+}
